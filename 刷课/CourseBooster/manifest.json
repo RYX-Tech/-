@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "CourseBooster 网课倍速与免 Key 答题助手",
+  "version": "1.1.0",
+  "description": "适用于学习通与知到的视频倍速抗重置、防切屏拦截与多路容灾智能答题助手",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.chaoxing.com/*",
+    "*://*.zhihuishu.com/*",
+    "http://127.0.0.1:11434/*",
+    "http://localhost:11434/*",
+    "https://api.deepseek.com/*",
+    "https://api.siliconflow.cn/*",
+    "https://open.bigmodel.cn/*",
+    "https://dashscope.aliyuncs.com/*",
+    "https://api.openai.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CourseBooster 助手"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "local_question_bank.json"
+      ],
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.zhihuishu.com/*"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.zhihuishu.com/*"
+      ],
+      "js": [
+        "inject.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.zhihuishu.com/*"
+      ],
+      "js": [
+        "selectors.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

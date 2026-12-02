@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>CourseBooster 模拟网课测试页</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      background: #f4f8ff;
+      color: #1e293b;
+      padding: 16px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .sidebar, .main {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    h2 { font-size: 15px; color: #1677ff; margin-bottom: 10px; }
+    .catalog-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .posCatalog_select {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .posCatalog_active {
+      border-color: #1677ff;
+      background: #dbeafe;
+      font-weight: 700;
+    }
+    .posCatalog_name {
+      color: #1e293b;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .orangeNew, .jobUnfinishCount, .roundpointStudent.orange01 {
+      display: inline-block;
+      font-size: 11px;
+      background: #f97316;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+    .roundpointStudent.orange01 {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+    }
+    .blue {
+      font-size: 11px;
+      background: #1677ff;
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .hidden { display: none !important; }
+    iframe {
+      width: 100%;
+      height: 360px;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      background: #0f172a;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 8px;
+    }
+    .btn {
+      background: #1677ff;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .alert-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-size: 12px;
+    }
+    .alert-box.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .quiz-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .quiz-card {
+      width: 440px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 18px;
+      border: 2px solid #1677ff;
+    }
+    .quiz-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .quiz-opts {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .quiz-opts li label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid #dbeafe;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .quiz-feedback {
+      min-height: 18px;
+      font-size: 12px;
+      color: #dc2626;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>课程章节目录</h2>
+      <ul class="catalog-list" id="catalogList">
+        <li class="posCatalog_select posCatalog_active" data-lesson="1">
+          <a href="#lesson-1" class="posCatalog_name">第1节 TCP/IP 与网络基础</a>
+          <span>
+            <span class="orangeNew">未完成</span>
+            <span class="jobUnfinishCount">1</span>
+            <span class="roundpointStudent orange01"></span>
+          </span>
+        </li>
+        <li class="posCatalog_select finished" data-lesson="2">
+          <a href="#lesson-2" class="posCatalog_name">第2节 已完成章节（应跳过）</a>
+          <span>
+            <span class="blue">已完成</span>
+            <span class="jobUnfinishCount">0</span>
+          </span>
+        </li>
+        <li class="posCatalog_select" data-lesson="3">
+          <a href="#lesson-3" class="posCatalog_name">第3节 橙色未完成任务点</a>
+          <span>
+            <span class="orangeNew">未完成</span>
+            <span class="jobUnfinishCount">1</span>
+            <span class="roundpointStudent orange01"></span>
+          </span>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div id="prev_tab" class="hidden">
+        <ul class="prev_ul">
+          <li id="dct1" class="active"><span>1 学习视频</span></li>
+          <li id="dct2"><span>2 学习测验</span></li>
+        </ul>
+      </div>
+      <h2 id="lessonHeading">当前正在学习：第1节 TCP/IP 与网络基础</h2>
+      <iframe id="videoFrame" title="课程视频框架"></iframe>
+      <div id="workSection" class="hidden" style="margin-top:12px;border:1px solid #dbeafe;border-radius:8px;padding:12px;">
+        <div class="TiMu" id="workQ1">
+          <div class="questionLi">
+            <div class="Zy_TItle">1 【单选题】 在计算机网络体系结构中，TCP 协议工作在哪一层？</div>
+            <div class="stem_answer">
+              <div class="answerBg"><span class="num_option" data="A">A</span><div class="answer_p">物理层</div></div>
+              <div class="answerBg"><span class="num_option" data="B">B</span><div class="answer_p">数据链路层</div></div>
+              <div class="answerBg"><span class="num_option" data="C">C</span><div class="answer_p">传输层</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="TiMu" id="workQ2" style="margin-top:10px;">
+          <div class="questionLi">
+            <div class="Zy_TItle">2 【多选题】 以下哪些属于本助手内置的容灾路线？</div>
+            <div class="stem_answer">
+              <div class="answerBg"><span class="num_option_dx" data="A">A</span><div class="answer_p">本地题库缓存</div></div>
+              <div class="answerBg"><span class="num_option_dx" data="B">B</span><div class="answer_p">备用云端接口</div></div>
+              <div class="answerBg"><span class="num_option_dx" data="C">C</span><div class="answer_p">无效干扰选项</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="TiMu" id="workQ3" style="margin-top:10px;">
+          <div class="questionLi">
+            <div class="Zy_TItle">3 【判断题】 章节测验建议核对后再手动提交？</div>
+            <div class="stem_answer">
+              <div class="answerBg"><span class="num_option" data="A">A</span><div class="answer_p">对</div></div>
+              <div class="answerBg"><span class="num_option" data="B">B</span><div class="answer_p">错</div></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btnSubmit" id="workSubmitBtn" style="margin-top:10px;">提交</button>
+      </div>
+      <div class="toolbar">
+        <span id="siteBadge">站点模式：学习通/知到模拟</span>
+        <div>
+          <button type="button" class="btn" id="triggerCheatBtn">模拟切屏检测</button>
+          <button type="button" class="btn next_lesson_bg nextBtn cb-next-btn" id="nextLessonBtn">下一节</button>
+        </div>
+      </div>
+      <div class="alert-box" id="statusBanner">切屏报警次数: 0 | 当前章节: 1</div>
+    </main>
+  </div>
+
+  <!-- 知到风格弹题（第1道：命中本地题库） -->
+  <div class="quiz-overlay dialog-test hidden" data-cb-quiz="zhihuishu" id="quiz1Modal">
+    <div class="quiz-card topic-item">
+      <div class="quiz-title topic-title" id="quiz1Title">1. 【单选题】在计算机网络体系结构中，TCP 协议工作在哪一层？</div>
+      <ul class="quiz-opts">
+        <li class="topic-option-item"><label><input type="radio" name="q1" value="A"> A. 物理层</label></li>
+        <li class="topic-option-item"><label><input type="radio" name="q1" value="B"> B. 数据链路层</label></li>
+        <li class="topic-option-item"><label><input type="radio" name="q1" value="C"> C. 传输层</label></li>
+        <li class="topic-option-item"><label><input type="radio" name="q1" value="D"> D. 应用层</label></li>
+      </ul>
+      <div class="quiz-feedback" id="quiz1Feedback"></div>
+      <button type="button" class="btn btn-submit" id="quiz1Submit">提交答案</button>
+    </div>
+  </div>
+
+  <!-- 学习通风格弹题（第2道：仅选 C 才关闭的试错题） -->
+  <div class="quiz-overlay ans-videoquiz hidden" data-cb-quiz="chaoxing" id="quiz2Modal">
+    <div class="quiz-card" id="videoquiz">
+      <div class="quiz-title ans-videoquiz-title" id="quiz2Title">2. 下列哪项在试错验证中只有选 C 才会关闭弹窗？</div>
+      <ul class="quiz-opts ans-videoquiz-opts">
+        <li class="ans-videoquiz-opt"><label><input type="radio" name="q2" value="A"> A. 错误干扰项 A</label></li>
+        <li class="ans-videoquiz-opt"><label><input type="radio" name="q2" value="B"> B. 错误干扰项 B</label></li>
+        <li class="ans-videoquiz-opt"><label><input type="radio" name="q2" value="C"> C. 唯一正确关闭项 C</label></li>
+        <li class="ans-videoquiz-opt"><label><input type="radio" name="q2" value="D"> D. 错误干扰项 D</label></li>
+      </ul>
+      <div class="quiz-feedback" id="quiz2Feedback"></div>
+      <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;">
+        <span id="quiz2SuccessMsg" class="hidden" style="color:#16a34a;font-size:12px;">恭喜你，答对了！</span>
+        <button type="button" class="btn hidden" id="quiz2ContinueBtn">继续学习</button>
+        <button type="button" class="btn ans-videoquiz-submit" id="quiz2Submit">提交</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const site = params.get('site') || (location.hostname.includes('zhihuishu') ? 'zhihuishu' : 'chaoxing');
+      const recMs = Number(params.get('recMs')) || 4200;
+      const autoQuiz = params.get('autoQuiz') !== '0';
+      const testTabs = params.get('testTabs') === '1';
+      const resetOnEnd = params.get('resetOnEnd') === '1';
+
+      const frame = document.getElementById('videoFrame');
+      let iframeOrigin = location.origin;
+      if (location.hostname === 'mock.chaoxing.com') {
+        iframeOrigin = `${location.protocol}//video.chaoxing.com:${location.port}`;
+      } else if (location.hostname === 'mock.zhihuishu.com') {
+        iframeOrigin = `${location.protocol}//video.zhihuishu.com:${location.port}`;
+      }
+      frame.src = `${iframeOrigin}/mock_iframe_video.html?recMs=${recMs}${resetOnEnd ? '&resetOnEnd=1' : ''}`;
+
+      const state = {
+        site,
+        currentLesson: 1,
+        activeTab: 1,
+        workSubmitted: false,
+        workQ1Selected: '',
+        workQ2Selected: [],
+        workQ3Selected: '',
+        antiCheatAlerts: 0,
+        quiz1Solved: false,
+        quiz1Attempts: [],
+        quiz2Solved: false,
+        quiz2Attempts: [],
+        quiz2CorrectValue: 'C',
+        lessonNavigations: [],
+        autoQuizTriggered: false
+      };
+      window.__MOCK_COURSE_STATE__ = state;
+
+      if (testTabs) {
+        document.getElementById('prev_tab').classList.remove('hidden');
+      }
+      document.getElementById('dct2').addEventListener('click', () => {
+        document.getElementById('dct1').classList.remove('active');
+        document.getElementById('dct2').classList.add('active');
+        state.activeTab = 2;
+        document.getElementById('workSection').classList.remove('hidden');
+      });
+      document.querySelectorAll('#workSection .answerBg').forEach((card) => {
+        card.addEventListener('click', () => {
+          const block = card.closest('.TiMu');
+          const isMulti = Boolean(block.querySelector('.num_option_dx'));
+          if (isMulti) {
+            card.classList.toggle('cur');
+          } else {
+            block.querySelectorAll('.answerBg').forEach((c) => c.classList.remove('cur'));
+            card.classList.add('cur');
+          }
+          if (block.id === 'workQ1') {
+            state.workQ1Selected = card.querySelector('.num_option')?.getAttribute('data') || '';
+          } else if (block.id === 'workQ2') {
+            state.workQ2Selected = [...block.querySelectorAll('.answerBg.cur .num_option_dx')].map((el) => el.getAttribute('data'));
+          } else if (block.id === 'workQ3') {
+            state.workQ3Selected = card.querySelector('.num_option')?.getAttribute('data') || '';
+          }
+        });
+      });
+      document.getElementById('workSubmitBtn').addEventListener('click', () => {
+        state.workSubmitted = true;
+      });
+
+      const statusBanner = document.getElementById('statusBanner');
+      const lessonHeading = document.getElementById('lessonHeading');
+      document.getElementById('siteBadge').textContent = `站点模式：${site === 'zhihuishu' ? '知到' : '学习通'}`;
+      if (site === 'zhihuishu') {
+        document.querySelectorAll('.orangeNew, .jobUnfinishCount, .roundpointStudent').forEach((el) => el.remove());
+      }
+
+      function refreshBanner(isDanger = false) {
+        statusBanner.textContent = `切屏报警次数: ${state.antiCheatAlerts} | 当前章节: ${state.currentLesson} | Q1:${state.quiz1Solved} Q2:${state.quiz2Solved}`;
+        statusBanner.className = isDanger ? 'alert-box danger' : 'alert-box';
+      }
+
+      for (const evtName of ['visibilitychange', 'webkitvisibilitychange', 'blur', 'mouseout', 'mouseleave']) {
+        const target = evtName.includes('visibility') ? document : window;
+        target.addEventListener(evtName, () => {
+          state.antiCheatAlerts += 1;
+          frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'PAUSE_VIDEO' }, '*');
+          refreshBanner(true);
+        });
+      }
+
+      function triggerAntiCheatCheck() {
+        document.dispatchEvent(new Event('visibilitychange'));
+        document.dispatchEvent(new Event('webkitvisibilitychange'));
+        window.dispatchEvent(new FocusEvent('blur'));
+        window.dispatchEvent(new MouseEvent('mouseout'));
+        window.dispatchEvent(new MouseEvent('mouseleave'));
+        frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'TRIGGER_CHEAT_TEST' }, '*');
+      }
+      document.getElementById('triggerCheatBtn').addEventListener('click', triggerAntiCheatCheck);
+
+      function showQuiz1() {
+        document.querySelectorAll('input[name="q1"]').forEach((r) => { r.checked = false; });
+        document.getElementById('quiz1Feedback').textContent = '';
+        document.getElementById('quiz1Modal').classList.remove('hidden');
+        frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'PAUSE_VIDEO' }, '*');
+      }
+
+      function showQuiz2(customTitle, correctValue = 'C', requireContinue = false) {
+        if (customTitle) {
+          document.getElementById('quiz2Title').textContent = customTitle;
+        }
+        state.quiz2CorrectValue = correctValue;
+        state.quiz2RequireContinue = requireContinue;
+        state.quiz2ContinueClicked = false;
+        state.quiz2Solved = false;
+        state.quiz2Attempts = [];
+        document.querySelectorAll('input[name="q2"]').forEach((r) => { r.checked = false; });
+        document.getElementById('quiz2Feedback').textContent = '';
+        document.getElementById('quiz2SuccessMsg').classList.add('hidden');
+        document.getElementById('quiz2ContinueBtn').classList.add('hidden');
+        document.getElementById('quiz2Modal').classList.remove('hidden');
+        frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'PAUSE_VIDEO' }, '*');
+      }
+
+      document.getElementById('quiz1Submit').addEventListener('click', () => {
+        const checked = document.querySelector('input[name="q1"]:checked');
+        const val = checked ? checked.value : '';
+        state.quiz1Attempts.push(val);
+        if (val === 'C') {
+          state.quiz1Solved = true;
+          document.getElementById('quiz1Modal').classList.add('hidden');
+          refreshBanner();
+          if (autoQuiz && !state.quiz2Solved) {
+            setTimeout(() => showQuiz2(), 200);
+          } else {
+            frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'RESUME_ALLOWED' }, '*');
+          }
+        } else {
+          document.getElementById('quiz1Feedback').textContent = '回答错误，请重试';
+        }
+      });
+
+      document.getElementById('quiz2Submit').addEventListener('click', () => {
+        const checked = document.querySelector('input[name="q2"]:checked');
+        const val = checked ? checked.value : '';
+        state.quiz2Attempts.push(val);
+        if (val === state.quiz2CorrectValue) {
+          if (state.quiz2RequireContinue) {
+            document.getElementById('quiz2Feedback').textContent = '';
+            document.getElementById('quiz2SuccessMsg').classList.remove('hidden');
+            document.getElementById('quiz2ContinueBtn').classList.remove('hidden');
+            return;
+          }
+          state.quiz2Solved = true;
+          document.getElementById('quiz2Modal').classList.add('hidden');
+          frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'RESUME_ALLOWED' }, '*');
+          refreshBanner();
+        } else {
+          document.getElementById('quiz2Feedback').textContent = `选项 ${val || '空'} 不正确，请继续尝试`;
+        }
+      });
+
+      document.getElementById('quiz2ContinueBtn').addEventListener('click', () => {
+        state.quiz2ContinueClicked = true;
+        state.quiz2Solved = true;
+        document.getElementById('quiz2Modal').classList.add('hidden');
+        frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'RESUME_ALLOWED' }, '*');
+        refreshBanner();
+      });
+
+      function switchLesson(lessonNum, source) {
+        const prev = document.querySelector(`.posCatalog_select[data-lesson="${state.currentLesson}"]`);
+        if (prev) {
+          prev.classList.remove('posCatalog_active');
+          prev.classList.add('finished');
+          prev.querySelectorAll('.orangeNew, .roundpointStudent').forEach((el) => el.remove());
+          const cnt = prev.querySelector('.jobUnfinishCount');
+          if (cnt) cnt.textContent = '0';
+        }
+        state.currentLesson = lessonNum;
+        state.lessonNavigations.push({ lesson: lessonNum, source, at: Date.now() });
+        const target = document.querySelector(`.posCatalog_select[data-lesson="${lessonNum}"]`);
+        if (target) target.classList.add('posCatalog_active');
+        lessonHeading.textContent = `当前正在学习：第${lessonNum}节`;
+        refreshBanner();
+        frame.contentWindow?.postMessage({ source: 'MockCourse', type: 'REPLAY_LESSON' }, '*');
+      }
+
+      document.getElementById('catalogList').addEventListener('click', (e) => {
+        const item = e.target.closest('.posCatalog_select');
+        if (!item) return;
+        e.preventDefault();
+        switchLesson(Number(item.dataset.lesson), 'catalog');
+      });
+
+      document.getElementById('nextLessonBtn').addEventListener('click', () => {
+        const nextNum = state.currentLesson < 3 ? state.currentLesson + 1 : 3;
+        switchLesson(nextNum, 'next_button');
+      });
+
+      window.addEventListener('message', (event) => {
+        const d = event?.data;
+        if (!d || d.source !== 'MockCourse') return;
+        if (d.type === 'VIDEO_PLAYING' && autoQuiz && !state.autoQuizTriggered) {
+          state.autoQuizTriggered = true;
+          setTimeout(() => showQuiz1(), 1100);
+        }
+      });
+
+      window.__MOCK_COURSE__ = {
+        triggerAntiCheatCheck,
+        showQuiz1,
+        showQuiz2,
+        switchLesson
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourseBooster</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 320px;
+      font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      color: #1e293b;
+      background: #f4f8ff;
+      padding: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1677ff;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .header-title { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+    .header-sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1677ff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge {
+      background: #dbeafe;
+      color: #1677ff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    .speed-slider { width: 100%; accent-color: #1677ff; margin: 4px 0 8px; cursor: pointer; }
+    .presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .preset-btn {
+      border: 1px solid #dbeafe;
+      background: #f4f8ff;
+      color: #1e3a8a;
+      font-size: 11px;
+      padding: 4px 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .preset-btn:hover:not(:disabled) { border-color: #1677ff; background: #dbeafe; }
+    .preset-btn.active { background: #1677ff; border-color: #1677ff; color: #ffffff; font-weight: 600; }
+    .preset-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hint-text { font-size: 11px; color: #64748b; margin-top: 6px; }
+    .switch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+    .switch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f4f8ff;
+      border: 1px solid #dbeafe;
+      border-radius: 7px;
+      padding: 5px 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch-item input { accent-color: #1677ff; cursor: pointer; }
+    .master-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .master-toggle input { width: 15px; height: 15px; accent-color: #ffffff; cursor: pointer; }
+    select, input[type="text"], input[type="password"] {
+      width: 100%;
+      border: 1px solid #dbeafe;
+      background: #f4f8ff;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: #1e293b;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus, input[type="password"]:focus {
+      border-color: #1677ff;
+      background: #ffffff;
+    }
+    .field-label { display: block; font-size: 11px; color: #475569; margin: 7px 0 3px; }
+    .inline-group { display: flex; gap: 6px; align-items: center; }
+    .btn {
+      border: 1px solid #1677ff;
+      background: #1677ff;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ghost { background: #f4f8ff; color: #1677ff; border-color: #dbeafe; }
+    .btn-danger { background: #ffffff; color: #dc2626; border-color: #fecaca; }
+    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .status-line { margin-top: 6px; font-size: 11px; min-height: 15px; color: #475569; word-break: break-all; }
+    .status-line.ok { color: #15803d; }
+    .status-line.err { color: #dc2626; }
+    details { margin-top: 8px; border-top: 1px dashed #dbeafe; padding-top: 6px; }
+    summary { font-size: 11px; color: #1677ff; cursor: pointer; font-weight: 600; }
+    .footer-tip {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .hidden-file { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="header-title">CourseBooster</div>
+      <div class="header-sub">多路容灾刷课与答题助手</div>
+    </div>
+    <label class="master-toggle">
+      <input type="checkbox" id="enabled">
+      <span id="enabledText">已开启</span>
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>倍速控制 (1x - 16x)</span>
+      <span class="badge" id="speedBadge">2.0x</span>
+    </div>
+    <input type="range" id="speedRange" class="speed-slider" min="1" max="16" step="0.5" value="2">
+    <div class="presets" id="speedPresets">
+      <button type="button" class="preset-btn" data-speed="1">1x</button>
+      <button type="button" class="preset-btn" data-speed="1.5">1.5x</button>
+      <button type="button" class="preset-btn" data-speed="2">2x</button>
+      <button type="button" class="preset-btn" data-speed="4">4x</button>
+      <button type="button" class="preset-btn" data-speed="8">8x</button>
+      <button type="button" class="preset-btn" data-speed="16">16x</button>
+    </div>
+    <div class="hint-text" id="speedHint">安全档开启时倍速自动封顶 2.0x</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>挂机与界面开关</span>
+    </div>
+    <div class="switch-grid">
+      <label class="switch-item"><span>安全档 (≤2x)</span><input type="checkbox" id="safeMode"></label>
+      <label class="switch-item"><span>自动静音</span><input type="checkbox" id="autoMute"></label>
+      <label class="switch-item"><span>自动续播</span><input type="checkbox" id="autoPlay"></label>
+      <label class="switch-item"><span>自动答题</span><input type="checkbox" id="autoQuiz"></label>
+      <label class="switch-item"><span>自动下一节</span><input type="checkbox" id="autoNext"></label>
+      <label class="switch-item"><span>跳橙点/已完成</span><input type="checkbox" id="autoSkipFinished"></label>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+      <span>页面悬浮答题进度窗</span>
+      <input type="checkbox" id="showFloatingHud" style="accent-color:#1677ff;">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>多路容灾答题策略</span>
+    </div>
+    <label class="field-label" for="quizMode">答题路线</label>
+    <select id="quizMode">
+      <option value="trial_first">免Key模式：本地题库 + 弹题试错 (默认)</option>
+      <option value="bank_only">严格模式：仅本地题库 (未命中停止)</option>
+      <option value="local_ai">多路AI容灾：题库 → Ollama/端侧 → 云端主/备API → 试错</option>
+    </select>
+
+    <details open>
+      <summary>云端 AI 接口 (DeepSeek / 免费模型 / 自定义)</summary>
+      <label class="field-label" for="apiProvider">快捷预设</label>
+      <select id="apiProvider">
+        <option value="deepseek">DeepSeek (api.deepseek.com)</option>
+        <option value="siliconflow">硅基流动 SiliconFlow (含免费 Qwen2.5-7B)</option>
+        <option value="zhipu">智谱清言 BigModel (glm-4-flash 免费)</option>
+        <option value="dashscope">阿里云百炼 DashScope</option>
+        <option value="custom">自定义 OpenAI 兼容地址</option>
+      </select>
+
+      <label class="field-label" for="apiEndpoint">主接口地址</label>
+      <input type="text" id="apiEndpoint" placeholder="https://api.deepseek.com">
+
+      <label class="field-label" for="apiKey">API Key (仅存本地扩展存储)</label>
+      <input type="password" id="apiKey" placeholder="sk-... 填入后自动切为多路AI容灾">
+
+      <label class="field-label" for="apiModel">主模型名</label>
+      <div class="inline-group">
+        <input type="text" id="apiModel" placeholder="deepseek-chat">
+        <button type="button" class="btn" id="testApiBtn">测试 API</button>
+      </div>
+      <div class="status-line" id="apiStatus">未配置或未测试云端 API（无 Key 也可继续用本地库/试错）</div>
+
+      <details>
+        <summary>备用 AI 路线 (主路线超限/报错自动切换)</summary>
+        <div class="row" style="margin-top: 6px;">
+          <span>启用自动故障切换</span>
+          <input type="checkbox" id="aiAutoFailover" style="accent-color:#1677ff;">
+        </div>
+        <label class="field-label" for="backupApiEndpoint">备用接口地址</label>
+        <input type="text" id="backupApiEndpoint" placeholder="例如 https://api.siliconflow.cn/v1">
+        <label class="field-label" for="backupApiKey">备用 API Key</label>
+        <input type="password" id="backupApiKey" placeholder="备用线路 Key">
+        <label class="field-label" for="backupApiModel">备用模型名</label>
+        <input type="text" id="backupApiModel" placeholder="例如 Qwen/Qwen2.5-7B-Instruct">
+      </details>
+    </details>
+
+    <details>
+      <summary>本机离线 AI (Chrome 端侧 / Ollama)</summary>
+      <div class="row" style="margin-top: 8px;">
+        <span>优先 Chrome 端侧 AI</span>
+        <input type="checkbox" id="useChromeBuiltInAI" style="accent-color:#1677ff;">
+      </div>
+
+      <label class="field-label" for="ollamaEndpoint">Ollama 服务地址</label>
+      <input type="text" id="ollamaEndpoint" placeholder="http://127.0.0.1:11434">
+
+      <label class="field-label" for="ollamaModel">Ollama 模型名</label>
+      <div class="inline-group">
+        <input type="text" id="ollamaModel" placeholder="qwen2.5:7b">
+        <button type="button" class="btn" id="testOllamaBtn">测试连接</button>
+      </div>
+      <div class="status-line" id="ollamaStatus">未测试本地 Ollama 连接</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>本地缓存题库</span>
+      <span class="badge" id="bankCountLabel">缓存 0 条</span>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" id="importBankBtn">导入 JSON</button>
+      <button type="button" class="btn btn-ghost" id="exportBankBtn">导出 JSON</button>
+      <button type="button" class="btn btn-danger" id="clearBankBtn">清空缓存</button>
+    </div>
+    <input type="file" id="importFileInput" class="hidden-file" accept=".json,application/json">
+    <div class="status-line" id="bankStatus">支持导入 { "题干": "答案" } 格式 JSON</div>
+  </div>
+
+  <div class="footer-tip">
+    风控提示：建议保持「安全档」（倍速 ≤2.0x，播完延迟 2~5s 切集）；章节测验/考试仅辅助勾选不盲目代交，请核对后手动提交。
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

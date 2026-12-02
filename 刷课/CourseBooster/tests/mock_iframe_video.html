@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>CourseBooster Mock Iframe Video</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    video, canvas {
+      width: 100%;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    #mockCanvas { display: none; }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      background: #1e293b;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="mockCanvas" width="480" height="270"></canvas>
+    <video id="courseVideo" playsinline controls></video>
+    <div class="hud">
+      <span id="hudStatus">正在生成离线 Canvas 视频流...</span>
+      <span id="hudStats">倍速: 1.0x | 重置拦截: 0</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const recMs = Math.max(1500, Number(params.get('recMs')) || 4200);
+      const resetOnEnd = params.get('resetOnEnd') === '1';
+      const canvas = document.getElementById('mockCanvas');
+      const ctx = canvas.getContext('2d');
+      const video = document.getElementById('courseVideo');
+      const hudStatus = document.getElementById('hudStatus');
+      const hudStats = document.getElementById('hudStats');
+
+      const metrics = {
+        ready: false,
+        endedCount: 0,
+        antiCheatAlerts: 0,
+        rateResetAttempts: 0,
+        rateRestoredCount: 0,
+        observedRates: [],
+        lastRate: 1.0,
+        muted: false,
+        paused: true
+      };
+      window.__IFRAME_METRICS__ = metrics;
+
+      for (const evtName of ['visibilitychange', 'webkitvisibilitychange', 'blur', 'mouseout', 'mouseleave']) {
+        const target = evtName.includes('visibility') ? document : window;
+        target.addEventListener(evtName, () => {
+          metrics.antiCheatAlerts += 1;
+          video.pause();
+        });
+      }
+
+      let frame = 0;
+      const drawTimer = setInterval(() => {
+        frame += 1;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#1677ff';
+        ctx.fillRect(20, 20, 440, 230);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('CourseBooster 离线教学流', 72, 115);
+        ctx.font = '16px monospace';
+        ctx.fillText(`Canvas Frame #${frame}`, 150, 165);
+      }, 60);
+
+      let blobUrl = '';
+      let resetTimer = null;
+      let externalPaused = false;
+
+      function updateHud() {
+        metrics.lastRate = video.playbackRate;
+        metrics.muted = video.muted;
+        metrics.paused = video.paused;
+        hudStats.textContent = `倍速: ${video.playbackRate.toFixed(1)}x | 静音: ${video.muted} | 拦截重置: ${metrics.rateRestoredCount}`;
+      }
+
+      video.addEventListener('ratechange', () => {
+        metrics.observedRates.push(Number(video.playbackRate.toFixed(2)));
+        if (video.playbackRate > 1.05) {
+          metrics.rateRestoredCount += 1;
+        }
+        updateHud();
+      });
+
+      video.addEventListener('ended', () => {
+        metrics.endedCount += 1;
+        hudStatus.textContent = '本节视频播放完毕';
+        if (resetOnEnd) {
+          // Simulate Chaoxing VideoJS resetting currentTime to 0 after end.
+          setTimeout(() => {
+            video.pause();
+            video.currentTime = 0;
+          }, 50);
+        }
+        updateHud();
+      });
+
+      video.addEventListener('play', () => {
+        if (externalPaused) {
+          video.pause();
+          return;
+        }
+        hudStatus.textContent = '正在播放离线 Canvas 视频流';
+        updateHud();
+        try {
+          window.top.postMessage({ source: 'MockCourse', type: 'VIDEO_PLAYING' }, '*');
+        } catch (_) {}
+      });
+
+      video.addEventListener('pause', () => {
+        updateHud();
+      });
+
+      // Periodically simulate platform anti-speed script resetting playbackRate back to 1.0.
+      resetTimer = setInterval(() => {
+        if (!metrics.ready || video.paused || video.ended) return;
+        if (video.playbackRate > 1.05) {
+          metrics.rateResetAttempts += 1;
+          video.playbackRate = 1.0;
+        }
+        updateHud();
+      }, 450);
+
+      window.addEventListener('message', (event) => {
+        const d = event?.data;
+        if (!d || d.source !== 'MockCourse') return;
+        if (d.type === 'PAUSE_VIDEO') {
+          externalPaused = true;
+          video.pause();
+        } else if (d.type === 'RESUME_ALLOWED') {
+          externalPaused = false;
+        } else if (d.type === 'REPLAY_LESSON') {
+          externalPaused = false;
+          if (blobUrl) {
+            video.currentTime = 0;
+            video.play().catch(() => {});
+          }
+        } else if (d.type === 'TRIGGER_CHEAT_TEST') {
+          document.dispatchEvent(new Event('visibilitychange'));
+          window.dispatchEvent(new FocusEvent('blur'));
+          window.dispatchEvent(new MouseEvent('mouseleave'));
+        }
+      });
+
+      const stream = canvas.captureStream(15);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+        ? 'video/webm;codecs=vp8'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        clearInterval(drawTimer);
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: mimeType });
+        blobUrl = URL.createObjectURL(blob);
+        video.src = blobUrl;
+        video.onloadedmetadata = () => {
+          metrics.ready = true;
+          hudStatus.textContent = '离线视频流就绪，等待助手接管';
+          if (!externalPaused) {
+            video.play().catch(() => {});
+          }
+          updateHud();
+        };
+      };
+      recorder.start();
+      setTimeout(() => recorder.stop(), recMs);
+    })();
+  </script>
+</body>
+</html>
